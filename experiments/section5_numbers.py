@@ -1,5 +1,5 @@
-"""Prints every number quoted in the text of Section V of the paper, and the
-remark of Section IV that d > 1 in all finite-sample data sets, from the saved
+"""Prints every number quoted in the text of Sections 5.1 to 5.3 of the paper, and the
+remark of Section 4 that d > 1 in all finite-sample data sets, from the saved
 results of figure1.py, figure2.py and figure3.py. Runs in a few seconds.
 
 Usage:
@@ -22,7 +22,7 @@ def load(name):
 
 
 def figure1():
-    print('Section V-A (Figure 1)')
+    print('Section 5.1 (Figure 1)')
     d = load('figure1.json')
     n1 = d['stage1_iters']
     for r in d['results']:
@@ -35,7 +35,7 @@ def figure1():
 
 
 def figure2():
-    print('Section V-B (Figure 2)')
+    print('Section 5.2 (Figure 2)')
     d = load('figure2.json')
     PS, KF, seeds = [15, 20], [1, 1.25, 1.5, 2, 3, 4], range(1, 51)
 
@@ -57,7 +57,7 @@ def figure2():
 
 
 def figure3():
-    print('Section V-C (Figure 3 and Table 1)')
+    print('Section 5.3 (Figure 3 and Table 1)')
     d = load('figure3.json')
     rs = list(d.values())
     print(f'  data sets: {len(rs)}')
@@ -85,7 +85,7 @@ def figure3():
 
 
 def section4_d():
-    print('Section IV (d of Theorem 2 in the finite-sample data sets)')
+    print('Section 4 (d of Theorem 2 in the finite-sample data sets)')
     ds = []
     for P in [15, 30]:
         for mf in [1, 2, 4, 8]:

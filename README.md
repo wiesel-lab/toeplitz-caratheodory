@@ -1,4 +1,4 @@
-# The Optimization Landscape of Carathéodory Decomposition of Toeplitz Covariances
+# Toeplitz Covariance Estimation via Gradient Descent on the Carathéodory Decomposition
 
 Daniel Busbib, [Ami Wiesel](https://www.cs.huji.ac.il/~amiw/)
 
@@ -6,8 +6,10 @@ School of Computer Science and Engineering, The Hebrew University of Jerusalem
 
 **[Paper (arXiv)](https://arxiv.org/abs/2511.01605)** | **[Project page](https://wiesel-lab.github.io/toeplitz-caratheodory/)**
 
-Official implementation of *The Optimization Landscape of Carathéodory
-Decomposition of Toeplitz Covariances* (arXiv:2511.01605).
+Official implementation of *Toeplitz Covariance Estimation via Gradient Descent
+on the Carathéodory Decomposition*. An earlier version of the paper is on arXiv
+under the title *The Optimization Landscape of Carathéodory Decomposition of
+Toeplitz Covariances* (arXiv:2511.01605).
 
 <p align="center">
   <img src="docs/static/teaser.png" width="800" alt="Success rate of gradient descent versus the iteration budget for different numbers of atoms K">
@@ -15,26 +17,23 @@ Decomposition of Toeplitz Covariances* (arXiv:2511.01605).
 
 ## Abstract
 
-Toeplitz covariance estimation is a classical signal processing problem, yet
-the geometry of the Gaussian maximum-likelihood objective remains only
-partially understood. Recent Newton-type, majorization-minimization, and
-gradient-based methods often solve the nonconvex problem globally with enough
-samples, but also reveal a difficult computational landscape. We study this
-phenomenon through an overparameterized Carathéodory representation, which
-parameterizes the covariance by the frequencies and amplitudes of steering
-vectors. A simple example shows that, for any uniform frequency grid,
-optimizing only the amplitudes can leave a positive error even in the
-population setting, which motivates optimizing the frequencies as well. Our
-main result proves that this nonlinear parameterization adds no stationary
-points: for any sample covariance, every stationary point with a positive
-definite covariance gives a stationary point of the Toeplitz maximum-likelihood
-problem. In the population setting, every such point therefore recovers the
-true covariance. We also prove that gradient descent converges to the true
-covariance in the population setting, and to the unique maximum likelihood
-estimate when the sample covariance is close enough to the true covariance.
-These results do not require overparameterization. Numerically,
-overparameterization speeds up gradient descent and gives a more accurate
-estimate for a fixed number of iterations.
+We study maximum likelihood estimation of a Toeplitz covariance matrix by
+gradient descent on its Carathéodory decomposition, which writes the covariance
+as a non-negative combination of K steering-vector outer products. Both the
+amplitudes and the frequencies are optimized. A simple example shows that
+optimizing only the amplitudes on a uniform frequency grid can leave a positive
+error even in the population setting, where the sample covariance equals the
+true covariance. Our main result proves that this nonlinear parameterization
+adds no stationary points: for any sample covariance, every stationary point
+with a positive definite covariance gives a stationary point of the Toeplitz
+maximum-likelihood problem. In the population setting, every such point
+therefore recovers the true covariance. We also prove that gradient descent
+converges to the true covariance in the population setting, and to the unique
+maximum likelihood estimate when the sample covariance is close enough to the
+true covariance. These guarantees hold for every K ≥ P, where P is the
+dimension, including the minimal choice K = P. Empirically, overparameterization
+accelerates gradient descent, while the final estimation accuracy is similar
+for all tested values of K and close to the Cramér-Rao bound.
 
 ## The method in a few lines
 
@@ -76,22 +75,31 @@ its figure or table in a few seconds. Add `--rerun` to recompute from scratch.
 | Figure 2 (population setting, convergence vs K) | `python experiments/figure2.py` | a few minutes |
 | Figure 3 (finite samples, convergence and accuracy vs K) | `python experiments/figure3.py` | about 50 minutes |
 | Table 1 (per-K diagnostics) | `python experiments/table1.py` | uses the runs of Figure 3 |
-| Every number quoted in Section V, and d > 1 in Section IV | `python experiments/section5_numbers.py` | a few seconds |
+| Every number quoted in Sections 5.1 to 5.3, and d > 1 in Section 4 | `python experiments/section5_numbers.py` | a few seconds |
+| Section 5.3, standard and random initializations | `python experiments/initializations.py` | 180 data sets, 51 runs each |
+| Figure 4 and the numbers of Section 5.4 (comparison with existing methods) | `python experiments/figure4.py` | several hours on 30 cores |
+| Table 2 (run times of the methods) | `python experiments/table2.py` | about 5 minutes |
+| Table 3 and the condition numbers of Appendix E (sensitivity to the step sizes) | `python experiments/table3.py` | 900 runs |
+| Appendix D (the distance d of Theorem 2) | `python experiments/appendix_d.py` | about a minute, no saved results |
 
 `python experiments/figure1.py --stage1-eta 1.0` runs Stage 1 of Figure 1 with
-the larger amplitude step size of Stage 2, the check mentioned in Section V-A.
+the larger amplitude step size of Stage 2, the check mentioned in Section 5.1.
 
 Outputs are written to `results/`. All randomness is seeded. The full reruns
 of Figures 2 and 3 run in parallel on all but one CPU core, and the times above
-are for 10 parallel runs on an Apple M3 Pro. Regenerated from the included results, the three figures are
-identical to those in the paper, and Table 1 and the numbers of Section V
+are for 10 parallel runs on an Apple M3 Pro. Regenerated from the included results, the figures are
+identical to those in the paper, and the tables and the numbers of Section 5
 match the paper. Run times depend on the machine, and on another machine
 floating-point differences between numerical libraries may change the
 iteration counts slightly.
 
+A rerun of Figure 4 or Table 2 also needs the Newton-type method of Cederberg,
+which is the author's package `nml-toeplitz` (version 0.1.1 in our runs). Install
+it from https://github.com/dance858/Toeplitz-covariance-estimation.
+
 ## Experimental details
 
-The paper describes the protocol in Section V. These are the remaining details.
+The paper describes the protocol in Section 5. These are the remaining details.
 
 - **Stopping rules.**
   - Figure 1 runs a fixed number of iterations, 2,500 in Stage 1 and 2,000 in
@@ -104,6 +112,25 @@ The paper describes the protocol in Section V. These are the remaining details.
     1e-12 |L| for 50 consecutive iterations, or when no step satisfies the
     Armijo condition within 30 trial steps. In the last case, the run returns
     its last accepted iterate. The frequencies are kept in [0, 2π).
+- **Figure 4 and Table 2** (`src/baselines.py`).
+  - Gradient descent uses the settings and the stopping rule of Figure 3.
+  - ATOM1 and ATOM2 are Python ports of the authors' MATLAB code. They start at
+    the forward-backward averaged sample covariance and use an inner tolerance
+    of 1e-9, where the authors' code uses 1e-5. The other parameters are those
+    of the authors' code.
+  - EM uses a circulant embedding of size 8P, starts at (tr(S) / P) I, and
+    uses the stopping rule of gradient descent.
+  - Every run is a separate single-threaded process with a time limit of
+    1,800 seconds (120 for the Newton-type method, 300 for the reference MLE).
+    ATOM1 reached the limit in 7 of its 3,000 runs. For these data sets the
+    figure uses ATOM2.
+  - Figure 4 ran with 30 parallel runs on a server, so the times stored in
+    `results/figure4.json` are not those of Table 2. Table 2 ran on the Apple
+    M3 Pro with 8 parallel runs.
+- **Initializations in Section 5.3.** A random initialization draws the
+  frequencies uniformly in [0, 2π) and the amplitudes uniformly in
+  [0.05, 1.95] tr(S) / (P K). The cap is 20,000 iterations. The saved results
+  also include M = 5 < P/2, which is not in the paper.
 - **Reference MLE** (`src/reference_mle.py`). Fisher scoring in the lag
   coordinates, from two starts:
   1. the diagonally averaged sample covariance, made positive definite by
@@ -126,6 +153,12 @@ The paper describes the protocol in Section V. These are the remaining details.
   - Figure 2 uses `default_rng(seed)` with seeds 1 to 50, for each P.
   - Figure 3 uses `default_rng(SeedSequence([P, M // P, trial]))` with trials
     0 to 39.
+  - Figure 4 uses `default_rng(SeedSequence([2027, trial]))` for the covariance
+    and `default_rng(SeedSequence([2027, trial, M]))` for the snapshots, with
+    trials 0 to 299. Table 2 uses trials 0 to 9.
+  - The initialization check uses `default_rng(SeedSequence([P, M, trial, 7]))`
+    with trials 0 to 19.
+  - Table 3 uses `default_rng(seed)` with seeds 1 to 20, for each P.
 
 ## Data
 
@@ -139,8 +172,9 @@ src/
   caratheodory.py   Carathéodory parameterization and Algorithm 1: covariance,
                     NLL, gradients, Armijo line search, initialization
   reference_mle.py  reference MLE (Fisher scoring from two starts) and the CRB
+  baselines.py      EM, ATOM1, ATOM2 and a wrapper for the Newton-type method
   data.py           random ensemble of true covariances, snapshots, sample covariance
-experiments/        one script per figure and table, and section5_numbers.py
+experiments/        one script per figure and table, and the checks quoted in the text
 results/            raw results of the runs reported in the paper
 data/               description of the synthetic data
 docs/               project page (served via GitHub Pages)

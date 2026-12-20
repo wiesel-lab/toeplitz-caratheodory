@@ -1,7 +1,7 @@
 """Reproduces Figure 1 of the paper: amplitude-only failure on a fixed grid and
 the effect of joint optimization, in the population setting (S = C).
 
-The true covariance is the grid example of Section II-C,
+The true covariance is the grid example of Section 2.3,
     C = b v(w0) v(w0)^H + sigma^2 I,   w0 = pi / K,
 the midpoint between the grid frequencies 0 and 2 pi / K, with b = 3 and sigma^2
 chosen so that b / (b + sigma^2) = (1 + cos(pi/K)) / 2, strictly above the
